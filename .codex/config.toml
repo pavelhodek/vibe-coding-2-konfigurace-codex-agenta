@@ -1,0 +1,89 @@
+#:schema https://developers.openai.com/codex/config-schema.json
+
+# ============================================================
+# Codex konfigurace projektu: Úřední deska MÚ Bor
+# Soubor: .codex/config.toml
+# ============================================================
+
+# Model
+# Necháváme automatický výběr modelu podle dostupnosti účtu.
+# Pokud chceš model připnout, odkomentuj následující řádky a použij podporovaný model:
+# model = "gpt-5.4-mini"
+# model_reasoning_effort = "medium"
+
+# Sandbox: agent smí zapisovat pouze do workspace, ostatní cesty jsou read-only
+sandbox_mode = "workspace-write"
+
+# Vyžadovat schválení před spuštěním příkazů
+approval_policy = "on-request"
+
+# Výchozí permission profil
+default_permissions = "uredni_deska_net"
+
+# Web search: live – projekt potřebuje aktuální data z webu
+web_search = "live"
+
+# Osobnostní styl odpovědí
+personality = "pragmatic"
+
+# -------------------------------------------------------
+# Síťová oprávnění – omezení na doménu mubor.cz
+# -------------------------------------------------------
+[sandbox_workspace_write]
+network_access = true
+
+[permissions.uredni_deska_net.filesystem]
+":project_roots" = "write"
+
+[permissions.uredni_deska_net.network]
+enabled = true
+mode    = "limited"
+
+[permissions.uredni_deska_net.network.domains]
+"www.mubor.cz" = "allow"
+"mubor.cz"     = "allow"
+
+# -------------------------------------------------------
+# Feature flags
+# -------------------------------------------------------
+[features]
+hooks        = true    # Zapnout lifecycle hooky
+multi_agent  = true    # Umožnit spouštění subagentů
+shell_tool   = true    # Povolit shell tool
+memories     = false   # Memories nejsou pro demo potřeba
+undo         = false
+
+# -------------------------------------------------------
+# Limity subagentů
+# -------------------------------------------------------
+[agents]
+max_threads              = 3     # Max 3 paralelní agenti
+max_depth                = 1     # Max 1 úroveň vnořených agentů
+job_max_runtime_seconds  = 300   # Max 5 minut na jeden worker
+
+# -------------------------------------------------------
+# Konfigurace skillu
+# -------------------------------------------------------
+[[skills.config]]
+path    = ".agents/skills/uredni-deska/SKILL.md"
+enabled = true
+
+# -------------------------------------------------------
+# Web search – omezení na relevantní doménu
+# -------------------------------------------------------
+[tools.web_search]
+context_size    = "medium"
+allowed_domains = ["mubor.cz", "www.mubor.cz"]
+
+# -------------------------------------------------------
+# Shell environment – omezit propagaci citlivých proměnných
+# -------------------------------------------------------
+[shell_environment_policy]
+inherit = "core"
+exclude = ["*TOKEN*", "*SECRET*", "*KEY*", "*PASSWORD*", "*PASS*"]
+
+# -------------------------------------------------------
+# Historie – ukládat transkript sezení
+# -------------------------------------------------------
+[history]
+persistence = "save-all"
